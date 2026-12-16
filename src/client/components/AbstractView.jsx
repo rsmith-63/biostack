@@ -1,11 +1,15 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useTransition } from 'react';
 import { useNativeSpeech } from '../hooks/useNativeSpeech';
 import { getActiveLanguage } from '../utils/languageDetection';
 import VoiceSettings from '../components/VoiceSettings';
+import { buildArticleFilename, formatArticleText } from '../../utils/filenameBuilder';
+import { triggerDeviceDownload } from '../../utils/downloadDispatcher';
+import '../styles/DownloadControls.css';
 
 let globalActiveVoiceId = null;
 
 const AbstractView = ({ article, onSave, saving }) => {
+  const [isPending, startTransition] = useTransition();
   const abstractText = article?.abstract || 'No abstract available.';
   const title = article?.title || 'Untitled';
   const pubmedId = article?.pmid;
@@ -106,16 +110,28 @@ const AbstractView = ({ article, onSave, saving }) => {
     window.open(`/viewer/${pubmedId}`, '_blank');
   };
 
+  const handleDownload = () => {
+    startTransition(async () => {
+      const filename = buildArticleFilename(article);
+      const content = formatArticleText(article);
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      await triggerDeviceDownload(blob, filename, false);
+    });
+  };
+
   return (
     <section className="abstract-card">
       <div className="abstract-header notranslate">
         {title && <h2 className="abstract-title" key={`title-${targetLanguage}`}><span>{title}</span></h2>}
         <div className="speech-controls" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          {onSave && (
-            <button className="speech-btn save" onClick={onSave} disabled={saving}>
-              <span className="icon">💾</span> <span>{saving ? 'Saving...' : 'Save'}</span>
-            </button>
-          )}
+          <button 
+            className="btn-download" 
+            onClick={handleDownload} 
+            disabled={isPending}
+          >
+            <span className="icon">💾</span> <span>{isPending ? 'Downloading...' : 'Download TXT'}</span>
+          </button>
+
           {!localIsSpeaking ? (
             <button className="speech-btn play" onClick={handleSpeak}>
               <span className="icon">▶</span> <span>Play ({targetLanguage.toUpperCase()})</span>

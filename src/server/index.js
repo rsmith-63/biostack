@@ -12,6 +12,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { z } from 'zod';
 
 import { runLinkSearch } from './tools/e-link-search.mjs';
+import { buildArticleFilename, formatArticleText } from '../utils/filenameBuilder.js';
 
 // Load environment variables
 config({ path: './.env' });
@@ -361,22 +362,9 @@ router.post('/api/pubmed/bulk-save', async (ctx) => {
     await fs.mkdir(RESEARCH_DIR, { recursive: true });
 
     const savePromises = articles.map(async (article) => {
-      const { pmid, title, authors, journal, pubDate, abstract } = article;
-      
-      const formattedAuthors = Array.isArray(authors) ? authors.join(', ') : (authors || 'N/A');
-      const fileName = `PMID_${pmid || 'unknown'}_${(title || 'article').substring(0, 30).replace(/[^a-z0-9]/gi, '_')}.txt`;
+      const fileName = buildArticleFilename(article);
       const filePath = path.join(RESEARCH_DIR, fileName);
-
-      const content = `
-TITLE: ${title || 'Untitled'}
-AUTHORS: ${formattedAuthors}
-JOURNAL: ${journal || 'N/A'}
-DATE: ${pubDate || 'N/A'}
-PMID: ${pmid || 'N/A'}
-
-ABSTRACT:
-${abstract || 'No abstract available.'}
-      `.trim();
+      const content = formatArticleText(article);
 
       return fs.writeFile(filePath, content, 'utf8');
     });

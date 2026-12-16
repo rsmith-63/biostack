@@ -1,9 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useTransition } from 'react';
 import Tooltip from './Tooltip';
 import AbstractView from './AbstractView';
 import { getActiveLanguage } from '../utils/languageDetection';
+import { buildArticleFilename, formatArticleText } from '../../utils/filenameBuilder';
+import { triggerDeviceDownload } from '../../utils/downloadDispatcher';
+import '../styles/DownloadControls.css';
 
 export default function CitationCard({ article }) {
+  const [isDownloading, startDownloadTransition] = useTransition();
   const {
     pmid,
     title,
@@ -43,6 +47,15 @@ export default function CitationCard({ article }) {
     }
   };
 
+  const handleDownload = () => {
+    startDownloadTransition(async () => {
+      const filename = buildArticleFilename(article);
+      const content = formatArticleText(article);
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      await triggerDeviceDownload(blob, filename, false);
+    });
+  };
+
   return (
     <div className="citation-card" key={`card-${pmid || title}-${targetLanguage}`}>
       <h3>
@@ -62,10 +75,20 @@ export default function CitationCard({ article }) {
       </p>
 
       <div className="action-row">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <button onClick={handleSave} disabled={saving} className="btn-save notranslate">
-            <span>{saving ? '⏳ Saving...' : '💾 Save to Research Folder'}</span>
+            <span>{saving ? '⏳ Saving...' : '💾 Save to Server'}</span>
           </button>
+          
+          <button 
+            onClick={handleDownload} 
+            disabled={isDownloading} 
+            className="btn-download notranslate"
+            style={{ minHeight: '38px', padding: '0.4rem 0.8rem' }}
+          >
+            <span>{isDownloading ? '⏳ Downloading...' : '📥 Download TXT'}</span>
+          </button>
+
           {saveMessage && <span className="success-text" style={{ fontSize: '0.8rem' }}>{saveMessage}</span>}
         </div>
         

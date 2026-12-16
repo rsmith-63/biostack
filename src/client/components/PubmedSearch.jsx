@@ -1,8 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useTransition } from 'react';
 import { z } from 'zod';
 import CitationCard from './CitationCard';
 import MeshSuggester from './MeshSuggester';
 import { getActiveLanguage } from '../utils/languageDetection';
+import { buildArticleFilename, formatArticleText } from '../../utils/filenameBuilder';
+import { createResearchZipBlob } from '../../utils/zipStreamBuilder';
+import { triggerDeviceDownload } from '../../utils/downloadDispatcher';
+import '../styles/DownloadControls.css';
 
 const searchSchema = z.object({
   query: z.string().min(1, "Please enter a search term"),
@@ -22,7 +26,7 @@ export default function PubmedSearch() {
   const [totalCount, setTotalCount] = useState(0);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [isBulkDownloading, startBulkDownloadTransition] = useTransition();
   const [saveMessage, setSaveMessage] = useState(null);
 
   // Pagination State
@@ -50,29 +54,21 @@ export default function PubmedSearch() {
     setCurrentPage(1);
   };
 
-  const handleBulkSave = async () => {
+  const handleBulkDownload = () => {
     if (!results || !Array.isArray(results)) return;
 
-    setSaving(true);
-    setSaveMessage(null);
-    try {
-      const response = await fetch('/api/pubmed/bulk-save', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ articles: results })
-      });
-
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || 'Error saving articles');
-
-      setSaveMessage(data.message);
-      // Clear message after 3 seconds
-      setTimeout(() => setSaveMessage(null), 3000);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setSaving(false);
-    }
+    startBulkDownloadTransition(async () => {
+      try {
+        const fileEntries = results.map(article => ({
+          filename: buildArticleFilename(article),
+          content: formatArticleText(article)
+        }));
+        const zipBlob = await createResearchZipBlob(fileEntries);
+        await triggerDeviceDownload(zipBlob, 'research.zip', false);
+      } catch (err) {
+        setError(err.message);
+      }
+    });
   };
 
   const handlePageChange = async (newPage) => {
@@ -217,12 +213,11 @@ export default function PubmedSearch() {
                   <span>Showing {((currentPage - 1) * maxResults) + 1}-{Math.min(currentPage * maxResults, totalCount)} of {totalCount.toLocaleString()} results</span>
                 </span>
                 <button
-                  onClick={handleBulkSave}
-                  disabled={saving}
-                  className="btn-primary notranslate"
-                  style={{ padding: '8px 16px', fontWeight: '600' }}
+                  onClick={handleBulkDownload}
+                  disabled={isBulkDownloading}
+                  className="btn-download btn-download--bulk notranslate"
                 >
-                  <span>{saving ? 'Saving...' : '📂 Bulk Save Page to Server'}</span>
+                  <span>{isBulkDownloading ? '📦 Compressing ZIP...' : '📂 Download Page as ZIP'}</span>
                 </button>
               </div>
             )}
