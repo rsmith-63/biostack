@@ -1,24 +1,28 @@
-import React, { useState } from 'react';
+import React from 'react';
 import './Tooltip.css';
 
-const Tooltip = ({ text, children }) => {
-  const [isVisible, setIsVisible] = useState(false);
+export default function Tooltip({
+  children,
+  text,
+  content,
+  maxWidth = '340px',
+  className = '',
+}) {
+  const tooltipMessage = text || content;
 
   return (
-    <div 
-      className="tooltip-container"
-      onMouseEnter={() => setIsVisible(true)}
-      onMouseLeave={() => setIsVisible(false)}
-    >
+    <div className="tooltip-container">
       {children}
-      {isVisible && (
-        <div className="tooltip-box">
-          {text}
+      {tooltipMessage && (
+        <div
+          className={`tooltip-box ${className}`.trim()}
+          role="tooltip"
+          style={{ maxWidth }}
+        >
+          {tooltipMessage}
           <div className="tooltip-arrow" />
         </div>
       )}
     </div>
   );
-};
-
-export default Tooltip;
+}

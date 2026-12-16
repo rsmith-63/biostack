@@ -70,14 +70,24 @@ export default function CitationCard({ article }) {
         </div>
         
         {abstract && (
-          <details>
-            <summary className="notranslate">View Abstract</summary>
-            <div className="abstract-container">
-              <AbstractView 
-                article={article} 
-                onSave={handleSave}
-                saving={saving}
-              />
+          <details className="abstract-details">
+            <summary className="abstract-summary notranslate">
+              <Tooltip 
+                maxWidth="360px"
+                text="View the NCBI abstract, save or listen to the abstract in your chosen language, and view the associated 3D protein structure (if available)."
+              >
+                <span className="abstract-summary-label">View Abstract</span>
+              </Tooltip>
+              <span className="abstract-summary-icon" aria-hidden="true"></span>
+            </summary>
+            <div className="abstract-content">
+              <div className="abstract-container">
+                <AbstractView 
+                  article={article} 
+                  onSave={handleSave}
+                  saving={saving}
+                />
+              </div>
             </div>
           </details>
         )}
