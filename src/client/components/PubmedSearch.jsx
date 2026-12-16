@@ -27,7 +27,6 @@ export default function PubmedSearch() {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [isBulkDownloading, startBulkDownloadTransition] = useTransition();
-  const [saveMessage, setSaveMessage] = useState(null);
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -189,7 +188,6 @@ export default function PubmedSearch() {
         />
 
         {error && <p className="error-text">{error}</p>}
-        {saveMessage && <p className="success-text">{saveMessage}</p>}
       </div>
 
       {/* Lower Structural Container: Breaks clear into full body width boundaries */}

@@ -20,33 +20,6 @@ export default function CitationCard({ article }) {
   const targetLanguage = getActiveLanguage();
   const pubmedUrl = pmid ? `https://pubmed.ncbi.nlm.nih.gov/${pmid}/` : '#';
   
-  const [saving, setSaving] = useState(false);
-  const [saveMessage, setSaveMessage] = useState(null);
-
-  // Function to handle the server-side "Save" action
-  const handleSave = async () => {
-    setSaving(true);
-    setSaveMessage(null);
-    try {
-      const response = await fetch('/api/pubmed/bulk-save', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ articles: [article] })
-      });
-
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || 'Error saving article');
-
-      setSaveMessage('Saved to Research Folder!');
-      setTimeout(() => setSaveMessage(null), 3000);
-    } catch (err) {
-      console.error('Save error:', err);
-      alert('Failed to save: ' + err.message);
-    } finally {
-      setSaving(false);
-    }
-  };
-
   const handleDownload = () => {
     startDownloadTransition(async () => {
       const filename = buildArticleFilename(article);
@@ -76,10 +49,6 @@ export default function CitationCard({ article }) {
 
       <div className="action-row">
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-          <button onClick={handleSave} disabled={saving} className="btn-save notranslate">
-            <span>{saving ? '⏳ Saving...' : '💾 Save to Server'}</span>
-          </button>
-          
           <button 
             onClick={handleDownload} 
             disabled={isDownloading} 
@@ -88,8 +57,6 @@ export default function CitationCard({ article }) {
           >
             <span>{isDownloading ? '⏳ Downloading...' : '📥 Download TXT'}</span>
           </button>
-
-          {saveMessage && <span className="success-text" style={{ fontSize: '0.8rem' }}>{saveMessage}</span>}
         </div>
         
         {abstract && (
@@ -97,7 +64,7 @@ export default function CitationCard({ article }) {
             <summary className="abstract-summary notranslate">
               <Tooltip 
                 maxWidth="360px"
-                text="View the NCBI abstract, save or listen to the abstract in your chosen language, and view the associated 3D protein structure (if available)."
+                text="View the NCBI abstract, download or listen to the abstract in your chosen language, and view the associated 3D protein structure (if available)."
               >
                 <span className="abstract-summary-label">View Abstract</span>
               </Tooltip>
@@ -107,8 +74,6 @@ export default function CitationCard({ article }) {
               <div className="abstract-container">
                 <AbstractView 
                   article={article} 
-                  onSave={handleSave}
-                  saving={saving}
                 />
               </div>
             </div>

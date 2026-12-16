@@ -12,7 +12,6 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { z } from 'zod';
 
 import { runLinkSearch } from './tools/e-link-search.mjs';
-import { buildArticleFilename, formatArticleText } from '../utils/filenameBuilder.js';
 
 // Load environment variables
 config({ path: './.env' });
@@ -345,41 +344,7 @@ router.post('/api/pubmed/mesh-lookup', async (ctx) => {
   }
 });
 
-const RESEARCH_DIR = path.join(process.cwd(), 'research');
 const DIST_DIR = path.resolve(__dirname, '../../dist');
-
-router.post('/api/pubmed/bulk-save', async (ctx) => {
-  try {
-    const { articles } = ctx.request.body;
-
-    if (!articles || !Array.isArray(articles)) {
-      ctx.status = 400;
-      ctx.body = { success: false, message: "No articles provided" };
-      return;
-    }
-
-    // Ensure the research directory exists
-    await fs.mkdir(RESEARCH_DIR, { recursive: true });
-
-    const savePromises = articles.map(async (article) => {
-      const fileName = buildArticleFilename(article);
-      const filePath = path.join(RESEARCH_DIR, fileName);
-      const content = formatArticleText(article);
-
-      return fs.writeFile(filePath, content, 'utf8');
-    });
-
-    await Promise.all(savePromises);
-
-    ctx.body = { 
-      success: true, 
-      message: `Successfully saved ${articles.length} articles to ${RESEARCH_DIR}` 
-    };
-  } catch (error) {
-    ctx.status = 500;
-    ctx.body = { success: false, message: error.message };
-  }
-});
 
 // 1. API Routes
 app.use(router.routes()).use(router.allowedMethods());
