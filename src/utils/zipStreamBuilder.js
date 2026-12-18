@@ -57,7 +57,16 @@ export async function createResearchZipBlob(files) {
   let offset = 0;
   const { dosTime, dosDate } = getDosDateTime();
 
-  for (const file of files) {
+  // Filter out any files from prompts directory or nested zip files
+  const validFiles = (files || []).filter(file => {
+    const name = (file.filename || '').toLowerCase();
+    if (name.includes('prompts') || name.endsWith('.zip') || name.includes('research.zip')) {
+      return false;
+    }
+    return true;
+  });
+
+  for (const file of validFiles) {
     // Strip any accidental leading slashes and enforce `research/` directory
     const cleanName = file.filename.replace(/^\/+/, '');
     const zipPath = cleanName.startsWith('research/') ? cleanName : `research/${cleanName}`;
