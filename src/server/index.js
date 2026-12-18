@@ -344,54 +344,7 @@ router.post('/api/pubmed/mesh-lookup', async (ctx) => {
   }
 });
 
-const RESEARCH_DIR = path.join(process.cwd(), 'research');
 const DIST_DIR = path.resolve(__dirname, '../../dist');
-
-router.post('/api/pubmed/bulk-save', async (ctx) => {
-  try {
-    const { articles } = ctx.request.body;
-
-    if (!articles || !Array.isArray(articles)) {
-      ctx.status = 400;
-      ctx.body = { success: false, message: "No articles provided" };
-      return;
-    }
-
-    // Ensure the research directory exists
-    await fs.mkdir(RESEARCH_DIR, { recursive: true });
-
-    const savePromises = articles.map(async (article) => {
-      const { pmid, title, authors, journal, pubDate, abstract } = article;
-      
-      const formattedAuthors = Array.isArray(authors) ? authors.join(', ') : (authors || 'N/A');
-      const fileName = `PMID_${pmid || 'unknown'}_${(title || 'article').substring(0, 30).replace(/[^a-z0-9]/gi, '_')}.txt`;
-      const filePath = path.join(RESEARCH_DIR, fileName);
-
-      const content = `
-TITLE: ${title || 'Untitled'}
-AUTHORS: ${formattedAuthors}
-JOURNAL: ${journal || 'N/A'}
-DATE: ${pubDate || 'N/A'}
-PMID: ${pmid || 'N/A'}
-
-ABSTRACT:
-${abstract || 'No abstract available.'}
-      `.trim();
-
-      return fs.writeFile(filePath, content, 'utf8');
-    });
-
-    await Promise.all(savePromises);
-
-    ctx.body = { 
-      success: true, 
-      message: `Successfully saved ${articles.length} articles to ${RESEARCH_DIR}` 
-    };
-  } catch (error) {
-    ctx.status = 500;
-    ctx.body = { success: false, message: error.message };
-  }
-});
 
 // 1. API Routes
 app.use(router.routes()).use(router.allowedMethods());

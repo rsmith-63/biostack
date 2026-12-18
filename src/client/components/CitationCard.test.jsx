@@ -48,4 +48,9 @@ describe('CitationCard', () => {
     const link = screen.getByRole('link');
     expect(link).toHaveAttribute('href', 'https://pubmed.ncbi.nlm.nih.gov/12345678/');
   });
+
+  it('renders the details element with View Abstract text', () => {
+    render(<CitationCard article={mockArticle} />);
+    expect(screen.getByText('View Abstract')).toBeInTheDocument();
+  });
 });

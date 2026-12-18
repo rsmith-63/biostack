@@ -5,28 +5,55 @@
 }
 
 .tooltip-box {
-  position: absolute;
-  bottom: 125%; /* Position above the element */
-  left: 50%;
-  transform: translateX(-50%);
+  /* Allow text to wrap onto multiple lines */
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+
+  /* Expand width and height automatically to fit longer text */
+  width: max-content;
+  max-width: 340px;
+  min-width: 220px;
+  height: auto;
+
+  /* Readability & spacing */
+  padding: 10px 14px;
+  line-height: 1.45;
+  text-align: left;
+  font-size: var(--font-size-xs, 0.875rem);
+  font-weight: 500;
+
+  /* Visual styling & positioning */
   background-color: var(--text-primary);
   color: var(--bg-primary);
-  padding: var(--space-xs) var(--space-sm);
   border-radius: 6px;
-  font-size: var(--font-size-xs);
-  font-weight: 500;
-  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  position: absolute;
+  bottom: 125%;
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
   z-index: 1000;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  pointer-events: none;
   box-sizing: border-box;
-  animation: fadeIn 0.2s ease-in-out;
+
+  /* Hidden by default, shown on hover/focus within */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+}
+
+.tooltip-container:hover .tooltip-box,
+.tooltip-container:focus-within .tooltip-box {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
 }
 
 @media (max-width: 480px) {
   .tooltip-box {
-    white-space: normal;
     max-width: 200px;
+    min-width: auto;
     text-align: center;
   }
 }
@@ -41,13 +68,6 @@
   border-color: var(--text-primary) transparent transparent transparent;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateX(-50%) translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
+.tooltip-box--wide {
+  max-width: 420px;
 }
