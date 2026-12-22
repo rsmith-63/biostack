@@ -63,7 +63,6 @@ export default function CitationCard({ article }) {
           <details className="abstract-details">
             <summary className="abstract-summary notranslate">
               <Tooltip 
-                maxWidth="360px"
                 text="View the NCBI abstract, download or listen to the abstract in your chosen language, and view the associated 3D protein structure (if available)."
               >
                 <span className="abstract-summary-label">View Abstract</span>
